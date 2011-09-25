@@ -35,7 +35,7 @@ hash_if_required(Email) ->
     Hashkey = couch_config:get("browserid", "hash_secret", undefined)
     , case Hashkey
         of undefined -> Email
-        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Email)
+        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(?l2b(Key),Email)
           , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
       end
     .
@@ -143,6 +143,7 @@ verify_id_with_crutch(VerifyURL, Assertion, Audience) ->
                 , Email  = couch_util:get_value(<<"email">> , Resp, undefined)
                 , case {Status, Email}
                     of {<<"okay">>, Email} when Email =/= undefined -> ok
+                        , ?LOG_DEBUG("~p -> ~p", [Email,hash_if_required(Email)])
                         , Newresp = [
                             {<<"status">>,<<"okay">>}
                             , {<<"email">>,hash_if_required(Email)}
