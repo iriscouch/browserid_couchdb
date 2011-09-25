@@ -31,11 +31,11 @@
 % If you use hash_secret, make sure the string is long enough and cryptographically random
 % Tip: use one of the strings from https://api.wordpress.org/secret-key/1.1/ :)
 
-hash_if_required(Str2hash) ->
+hash_if_required(Email) ->
     Hashkey = couch_config:get("browserid", "hash_secret", undefined)
     , case Hashkey
-        of undefined -> ?l2b(Str2hash)
-        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Str2hash)
+        of undefined -> Email
+        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Email)
           , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
       end
     .
