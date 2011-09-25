@@ -23,6 +23,24 @@
 %% * Possibly auto-create user doc in browserid_authentication_handler/1
 %% * Do something sane with providers other than browserid.org
 
+% hash_if_required looks for hash_secret in browserid section of config
+% If it exist and isn't an empty string, uses it as hmac key according to code from
+% http://stackoverflow.com/questions/4193543/erlang-calculating-hmac-sha1-example/4202361#4202361
+% If missing or empty (i.e. admin doesn't want to hash usernames), simply returns the argument
+% (this is the default)
+% If you use hash_secret, make sure the string is long enough and cryptographically random
+% Tip: use one of the strings from https://api.wordpress.org/secret-key/1.1/ :)
+
+hash_if_required(Str2hash) ->
+    Hashkey = couch_config:get("browserid", "hash_secret", undefined)
+    , case Hashkey
+        of undefined -> Str2hash
+        ; "" -> Str2hash
+        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Str2hash)
+          , lists:flatten(io_lib:format("~40.16.0b", [Mac]))
+      end
+    .
+
 handle_id_req(#httpd{method='GET'}=Req) -> ok
     , case code:priv_dir(browserid_couchdb)
         of {error, bad_name} -> ok
@@ -142,7 +160,7 @@ send_good_id(Req, Verified_obj) -> ok
             , ?LOG_ERROR("Email address not in verification object: ~p", [Verified_obj])
             , throw({error, bad_verification})
         ; Email -> ok
-            , send_good_id(Req, Verified_obj, Email)
+            , send_good_id(Req, Verified_obj, hash_if_required(Email))
         end
     .
 
