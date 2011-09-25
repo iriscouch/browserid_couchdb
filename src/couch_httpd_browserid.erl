@@ -143,7 +143,6 @@ verify_id_with_crutch(VerifyURL, Assertion, Audience) ->
                 , Email  = couch_util:get_value(<<"email">> , Resp, undefined)
                 , case {Status, Email}
                     of {<<"okay">>, Email} when Email =/= undefined -> ok
-                        , ?LOG_DEBUG("~p -> ~p", [Email,hash_if_required(Email)])
                         , Newresp = [
                             {<<"status">>,<<"okay">>}
                             , {<<"email">>,hash_if_required(Email)}
@@ -168,8 +167,7 @@ send_good_id(Req, Verified_obj) -> ok
             , ?LOG_ERROR("Email address not in verification object: ~p", [Verified_obj])
             , throw({error, bad_verification})
         ; Email -> ok
-            , ?LOG_DEBUG("~p => ~p", [Email,hash_if_required(Email)])
-            , send_good_id(Req, Verified_obj, hash_if_required(Email))
+            , send_good_id(Req, Verified_obj, Email)
         end
     .
 
