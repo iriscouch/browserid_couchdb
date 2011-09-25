@@ -34,8 +34,7 @@
 hash_if_required(Str2hash) ->
     Hashkey = couch_config:get("browserid", "hash_secret", undefined)
     , case Hashkey
-        of undefined -> Str2hash
-        ; "" -> Str2hash
+        of undefined -> ?l2b(Str2hash)
         ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Str2hash)
           , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
       end
@@ -144,8 +143,16 @@ verify_id_with_crutch(VerifyURL, Assertion, Audience) ->
                 , Email  = couch_util:get_value(<<"email">> , Resp, undefined)
                 , case {Status, Email}
                     of {<<"okay">>, Email} when Email =/= undefined -> ok
-                        , ?LOG_DEBUG("BrowserID verified: ~p", [Resp])
-                        , {ok, Resp}
+                        , Newresp = [
+                            {<<"status">>,<<"okay">>}
+                            , {<<"email">>,hash_if_required(Email)}
+                            , {<<"audience">>,couch_util:get_value(<<"audience">> , Resp, undefined)}
+                            , {<<"valid-until">>,couch_util:get_value(<<"valid-until">> , Resp, undefined)}
+                            , {<<"issuer">>,couch_util:get_value(<<"issuer">> , Resp, undefined)}
+
+                          ]
+                        , ?LOG_DEBUG("BrowserID verified: ~p", [Newresp])
+                        , {ok, Newresp}
                     ; _ -> ok
                         , ?LOG_DEBUG("Failed verification from ~s:\n~p", [VerifyURL, Resp])
                         , throw({error, failed_verification}) % TODO: 4xx response
