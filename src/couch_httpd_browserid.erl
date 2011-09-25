@@ -37,7 +37,7 @@ hash_if_required(Str2hash) ->
         of undefined -> Str2hash
         ; "" -> Str2hash
         ; Key -> <<Mac:160/integer>> = crypto:sha_mac(Key,Str2hash)
-          , lists:flatten(io_lib:format("~40.16.0b", [Mac]))
+          , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
       end
     .
 
