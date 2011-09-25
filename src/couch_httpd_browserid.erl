@@ -168,6 +168,7 @@ send_good_id(Req, Verified_obj) -> ok
             , ?LOG_ERROR("Email address not in verification object: ~p", [Verified_obj])
             , throw({error, bad_verification})
         ; Email -> ok
+            , ?LOG_DEBUG("~p => ~p", [Email,hash_if_required(Email)])
             , send_good_id(Req, Verified_obj, hash_if_required(Email))
         end
     .
