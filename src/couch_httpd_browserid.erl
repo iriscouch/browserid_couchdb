@@ -31,13 +31,15 @@
 % If you use hash_secret, make sure the string is long enough and cryptographically random
 % Tip: use one of the strings from https://api.wordpress.org/secret-key/1.1/ :)
 
-hash_if_required(Email) ->
-    Hashkey = couch_config:get("browserid", "hash_secret", undefined)
+hash_if_required(Email) -> ok
+    , Hashkey = couch_config:get("browserid", "hash_secret", undefined)
     , case Hashkey
-        of undefined -> Email
-        ; Key -> <<Mac:160/integer>> = crypto:sha_mac(?l2b(Key),Email)
-          , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
-      end
+        of undefined -> ok
+            , Email
+        ; Key -> ok
+            , <<Mac:160/integer>> = crypto:sha_mac(?l2b(Key),Email)
+            , ?l2b(lists:flatten(io_lib:format("~40.16.0b", [Mac])))
+        end
     .
 
 handle_id_req(#httpd{method='GET'}=Req) -> ok
@@ -143,14 +145,12 @@ verify_id_with_crutch(VerifyURL, Assertion, Audience) ->
                 , Email  = couch_util:get_value(<<"email">> , Resp, undefined)
                 , case {Status, Email}
                     of {<<"okay">>, Email} when Email =/= undefined -> ok
-                        , Newresp = [
-                            {<<"status">>,<<"okay">>}
-                            , {<<"email">>,hash_if_required(Email)}
-                            , {<<"audience">>,couch_util:get_value(<<"audience">> , Resp, undefined)}
-                            , {<<"valid-until">>,couch_util:get_value(<<"valid-until">> , Resp, undefined)}
-                            , {<<"issuer">>,couch_util:get_value(<<"issuer">> , Resp, undefined)}
-
-                          ]
+                        , Newresp = [ {<<"status">>,<<"okay">>}
+                                    , {<<"email">>,hash_if_required(Email)}
+                                    , {<<"audience">>,couch_util:get_value(<<"audience">> , Resp, undefined)}
+                                    , {<<"valid-until">>,couch_util:get_value(<<"valid-until">> , Resp, undefined)}
+                                    , {<<"issuer">>,couch_util:get_value(<<"issuer">> , Resp, undefined)}
+                                    ]
                         , ?LOG_DEBUG("BrowserID verified: ~p", [Newresp])
                         , {ok, Newresp}
                     ; _ -> ok

@@ -6,7 +6,7 @@ This is a plugin for CouchDB to support Mozilla's BrowserID standard.
 
 First, for security reasons, BrowserID is disabled by default. Go to Futon's *Configuration* page. Look for the *browserid* section, and change the *enabled* option to `true`.
 
-Good. Put this in your Couch app. 
+Good. Put this in your Couch app.
 
     <!DOCTYPE html>
     <html>
