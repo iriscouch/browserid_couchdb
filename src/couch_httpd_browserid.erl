@@ -268,7 +268,7 @@ update_or_create_user_doc(Email, _Verified_obj) -> ok
                     , {noop, User_doc}
                 ; _ -> ok
                     , ?LOG_DEBUG("Adding browserid flag and role to existing user: ~s", [Doc_id])
-                    , Bid_roles = [<<"browserid">> | Roles]
+                    , Bid_roles = lists:append(Roles, [<<"browserid">>])
 
                     , With_role = couch_util:json_apply_field({<<"roles">>, Bid_roles}, {Body})
                     , With_bid  = couch_util:json_apply_field({<<"browserid">>, true}, With_role)
