@@ -198,7 +198,8 @@ send_good_id(Req, Verified_obj) -> ok
             , ?LOG_ERROR("Email address not in verification object: ~p", [Verified_obj])
             , throw({error, bad_verification})
         ; Email -> ok
-            , send_good_id(Req, Verified_obj, Email)
+            , Prefix = ?l2b(couch_config:get("browserid", "username_prefix", ""))
+            , send_good_id(Req, Verified_obj, <<Prefix/binary, Email/binary>>)
         end
     .
 
